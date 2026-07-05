@@ -33,6 +33,19 @@ Mitreisende weitergeben.
   mehrere Personen**.
 - Eingaben (Kurs, Steuer, Trinkgeld, …) werden lokal im Gerät gespeichert.
 
+## Offline nutzen / installieren
+
+Die App ist eine **PWA** und funktioniert nach dem ersten Laden **ohne Internet**
+(ein Service Worker `sw.js` legt alle Dateien lokal ab; die Rechenlogik braucht
+ohnehin kein Netz). Empfehlung: einmal im WLAN öffnen, dann installieren:
+
+- **Android/Chrome:** Menü ⋮ → „App installieren" bzw. „Zum Startbildschirm hinzufügen".
+- **iPhone/Safari:** Teilen-Symbol → „Zum Home-Bildschirm".
+
+Danach startet sie wie eine echte App und läuft auch ohne mobile Daten. Nach
+Änderungen an der App die Version in `sw.js` (`CACHE = "usa-rechner-vN"`) erhöhen,
+damit Geräte die neue Fassung laden.
+
 ## Steuer-Hinweis
 
 Die USA haben keine einheitliche Mehrwertsteuer — die „Sales Tax" hängt von

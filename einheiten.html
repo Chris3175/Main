@@ -1,3 +1,15 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fd0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="USA Rechner">
 <title>USA Einheiten-Umrechner</title>
 <style>
   :root {
@@ -108,6 +120,8 @@
   footer { text-align: center; font-size: 11.5px; color: var(--ink-faint); padding: 4px 8px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
@@ -282,3 +296,12 @@
   try { const s = parseInt(localStorage.getItem("usaEinheiten"), 10); if (s >= 0 && s < CATS.length) active = s; } catch (e) {}
   render();
 </script>
+
+<script>
+  // Offline-Faehigkeit: Service Worker registrieren
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
+</body>
+</html>
