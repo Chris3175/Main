@@ -7,10 +7,16 @@ um und hilft beim **Restaurant-Trinkgeld**.
 Gebaut für eine Reise nach **New York City, Washington D.C. und Virginia** —
 läuft komplett im Browser (Handy & Laptop), ohne Installation, offline nutzbar.
 
+Dazu gehört ein zweites Werkzeug, der **Einheiten-Umrechner**
+([`einheiten.html`](einheiten.html)): Meilen, Fuß, Yard, Gallonen, Pfund, Unzen,
+°Fahrenheit und mph — in beide Richtungen, mit Merkhilfen. Beide Seiten sind
+untereinander verlinkt.
+
 ## Öffnen
 
-Einfach die Datei [`index.html`](index.html) im Browser öffnen. Alternativ per
-GitHub Pages hosten und den Link an Mitreisende weitergeben.
+Einfach [`index.html`](index.html) (Preisrechner) oder [`einheiten.html`](einheiten.html)
+(Einheiten) im Browser öffnen. Alternativ per GitHub Pages hosten und den Link an
+Mitreisende weitergeben.
 
 ## Funktionen
 

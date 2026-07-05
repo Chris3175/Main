@@ -1,0 +1,284 @@
+<title>USA Einheiten-Umrechner</title>
+<style>
+  :root {
+    --ground: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --ink: #0f172a;
+    --ink-soft: #46536b;
+    --ink-faint: #8492a8;
+    --line: #dfe4ec;
+    --accent: #2f6fd0;
+    --accent-soft: #e6effb;
+    --amber: #b9721c;
+    --amber-soft: #fbf0dd;
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+    --radius: 14px;
+    font-synthesis-weight: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0b0f17; --surface: #131a26; --surface-2: #1b2433;
+      --ink: #eef2f8; --ink-soft: #aab6c8; --ink-faint: #6b7890; --line: #26313f;
+      --accent: #5b9be8; --accent-soft: #12233a; --amber: #e0a24a; --amber-soft: #2c2110;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f5f7fa; --surface: #ffffff; --surface-2: #eef1f6;
+    --ink: #0f172a; --ink-soft: #46536b; --ink-faint: #8492a8; --line: #dfe4ec;
+    --accent: #2f6fd0; --accent-soft: #e6effb; --amber: #b9721c; --amber-soft: #fbf0dd;
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  }
+  :root[data-theme="dark"] {
+    --ground: #0b0f17; --surface: #131a26; --surface-2: #1b2433;
+    --ink: #eef2f8; --ink-soft: #aab6c8; --ink-faint: #6b7890; --line: #26313f;
+    --accent: #5b9be8; --accent-soft: #12233a; --amber: #e0a24a; --amber-soft: #2c2110;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 22px 16px 56px; display: flex; flex-direction: column; gap: 16px; }
+
+  header { margin-bottom: 2px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em; text-wrap: balance; }
+  h1 .flag { font-weight: 400; }
+  .sub { color: var(--ink-soft); font-size: 13.5px; margin: 0; }
+  .nav { margin-top: 12px; }
+  .nav a {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    color: var(--accent); text-decoration: none; background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    padding: 7px 12px; border-radius: 999px;
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px;
+  }
+  .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--ink-faint); font-weight: 700; margin: 0 0 9px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft);
+    background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; transition: border-color .12s, color .12s, background .12s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip:hover { border-color: var(--ink-faint); }
+  .chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+  #fields { display: flex; flex-direction: column; gap: 11px; margin-top: 4px; }
+  .conv { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+  .conv label { min-width: 0; }
+  .conv .nm { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .conv .ab { font-size: 12px; color: var(--ink-faint); }
+  .conv .box { position: relative; }
+  .conv input {
+    font: inherit; font-size: 19px; font-variant-numeric: tabular-nums; text-align: right;
+    color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line);
+    border-radius: 10px; padding: 10px 52px 10px 12px; width: 100%; outline: none;
+  }
+  .conv input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .conv .unit {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-faint); font-weight: 600; font-size: 13px; pointer-events: none;
+  }
+  .conv .box { min-width: 150px; }
+
+  .note {
+    background: var(--amber-soft);
+    border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+    border-radius: 12px; padding: 13px 15px; font-size: 12.5px; color: var(--ink-soft);
+  }
+  .note b { color: var(--amber); }
+  .note .rule { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed color-mix(in srgb, var(--amber) 25%, transparent); }
+  .note .rule:last-child { border-bottom: none; }
+  .note .rule .k { color: var(--ink); font-weight: 600; }
+  .note .rule .v { font-variant-numeric: tabular-nums; text-align: right; }
+
+  footer { text-align: center; font-size: 11.5px; color: var(--ink-faint); padding: 4px 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><span class="flag">🇺🇸</span> Einheiten-Umrechner</h1>
+    <p class="sub">Meilen, Fuß, Gallonen, Pfund, °Fahrenheit &amp; mehr — in beide Richtungen. Tippe in ein beliebiges Feld, der Rest rechnet mit.</p>
+    <p class="nav"><a href="index.html">💵 Zum Preisrechner (Steuer &amp; Euro)</a></p>
+  </header>
+
+  <section class="card">
+    <p class="label">Kategorie</p>
+    <div class="chips" id="catChips"></div>
+  </section>
+
+  <section class="card">
+    <p class="label" id="fieldsLabel">Länge</p>
+    <div id="fields"></div>
+  </section>
+
+  <section class="note" id="ruleBox"></section>
+
+  <footer>Umrechnung nach US-Maßen (US-Gallone, US-Cup usw.). Werte gerundet.</footer>
+</div>
+
+<script>
+  // Basiswert je Kategorie = SI-Grundeinheit (Meter, Gramm, Liter, km/h).
+  const CATS = [
+    { key: "laenge", label: "Länge", icon: "📏", base: "Meter",
+      units: [
+        { nm: "Zentimeter", ab: "cm", f: 0.01 },
+        { nm: "Meter",      ab: "m",  f: 1 },
+        { nm: "Kilometer",  ab: "km", f: 1000 },
+        { nm: "Zoll",       ab: "in", f: 0.0254 },
+        { nm: "Fuß",        ab: "ft", f: 0.3048 },
+        { nm: "Yard",       ab: "yd", f: 0.9144 },
+        { nm: "Meile",      ab: "mi", f: 1609.344 },
+      ],
+      rules: [
+        ["1 Zoll (inch)", "2,54 cm"],
+        ["1 Fuß (foot)", "30,48 cm"],
+        ["1 Yard", "0,91 m"],
+        ["1 Meile", "1,61 km"],
+        ["6 Fuß (Körpergröße)", "1,83 m"],
+      ] },
+    { key: "gewicht", label: "Gewicht", icon: "⚖️", base: "Gramm",
+      units: [
+        { nm: "Gramm",     ab: "g",  f: 1 },
+        { nm: "Kilogramm", ab: "kg", f: 1000 },
+        { nm: "Unze",      ab: "oz", f: 28.349523125 },
+        { nm: "Pfund",     ab: "lb", f: 453.59237 },
+      ],
+      rules: [
+        ["1 Unze (ounce)", "28,3 g"],
+        ["1 Pfund (pound)", "454 g ≈ 0,45 kg"],
+        ["1 kg", "2,2 lb"],
+        ["150 lb", "68 kg"],
+      ] },
+    { key: "volumen", label: "Volumen", icon: "🥤", base: "Liter",
+      units: [
+        { nm: "Milliliter",    ab: "ml",    f: 0.001 },
+        { nm: "Liter",         ab: "l",     f: 1 },
+        { nm: "Flüssigunze",   ab: "fl oz", f: 0.0295735295625 },
+        { nm: "Cup",           ab: "cup",   f: 0.2365882365 },
+        { nm: "Pint",          ab: "pt",    f: 0.473176473 },
+        { nm: "Quart",         ab: "qt",    f: 0.946352946 },
+        { nm: "Gallone",       ab: "gal",   f: 3.785411784 },
+      ],
+      rules: [
+        ["1 fl oz", "29,6 ml"],
+        ["1 Cup", "237 ml"],
+        ["1 Pint", "0,47 l"],
+        ["1 Gallone (US)", "3,79 l"],
+        ["1 Gallone", "3,79 l → Spritpreis ×3,79"],
+      ] },
+    { key: "temp", label: "Temperatur", icon: "🌡️", base: "Celsius", temp: true,
+      units: [
+        { nm: "Celsius",    ab: "°C", key: "C" },
+        { nm: "Fahrenheit", ab: "°F", key: "F" },
+      ],
+      rules: [
+        ["Gefrierpunkt", "0 °C = 32 °F"],
+        ["Zimmer", "20 °C = 68 °F"],
+        ["Warmer Tag", "30 °C = 86 °F"],
+        ["Körper", "37 °C = 98,6 °F"],
+        ["Faustregel", "°C ≈ (°F − 30) ÷ 2"],
+      ] },
+    { key: "tempo", label: "Geschwindigkeit", icon: "🚗", base: "km/h",
+      units: [
+        { nm: "Kilometer/h", ab: "km/h", f: 1 },
+        { nm: "Meilen/h",    ab: "mph",  f: 1.609344 },
+        { nm: "Meter/Sek.",  ab: "m/s",  f: 0.277777778 },
+      ],
+      rules: [
+        ["25 mph (Stadt)", "40 km/h"],
+        ["55 mph", "89 km/h"],
+        ["65 mph (Highway)", "105 km/h"],
+        ["75 mph", "121 km/h"],
+      ] },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const catChipsEl = $("catChips"), fieldsEl = $("fields");
+  let active = 0;
+
+  // toBase / fromBase je Einheit (Faktor oder Temperatur-Formel)
+  function toBase(cat, u, v) {
+    if (cat.temp) return u.key === "C" ? v : (v - 32) * 5 / 9;
+    return v * u.f;
+  }
+  function fromBase(cat, u, b) {
+    if (cat.temp) return u.key === "C" ? b : b * 9 / 5 + 32;
+    return b / u.f;
+  }
+
+  function fmt(n) {
+    if (!isFinite(n)) return "";
+    return n.toLocaleString("de-DE", { maximumFractionDigits: 4 });
+  }
+  function parse(str) {
+    if (str.trim() === "") return null;
+    const v = parseFloat(str.replace(",", "."));
+    return isNaN(v) ? null : v;
+  }
+
+  // Build category chips
+  CATS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<span>" + c.icon + "</span>" + c.label;
+    b.addEventListener("click", () => { active = i; render(); });
+    catChipsEl.appendChild(b);
+  });
+
+  function render() {
+    const cat = CATS[active];
+    $("fieldsLabel").textContent = cat.label + "  ·  Basis: " + cat.base;
+    fieldsEl.innerHTML = "";
+
+    cat.units.forEach((u, i) => {
+      const row = document.createElement("div");
+      row.className = "conv";
+      row.innerHTML =
+        '<label for="u' + i + '"><span class="nm">' + u.nm + '</span><br><span class="ab">' + u.ab + '</span></label>' +
+        '<div class="box"><input id="u' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0">' +
+        '<span class="unit">' + u.ab + '</span></div>';
+      fieldsEl.appendChild(row);
+    });
+
+    const inputs = [...fieldsEl.querySelectorAll("input")];
+    inputs.forEach((inp, i) => {
+      inp.addEventListener("input", () => {
+        const v = parse(inp.value);
+        if (v === null) { inputs.forEach((o, j) => { if (j !== i) o.value = ""; }); return; }
+        const base = toBase(cat, cat.units[i], v);
+        inputs.forEach((o, j) => {
+          if (j === i) return;
+          o.value = fmt(fromBase(cat, cat.units[j], base));
+        });
+      });
+    });
+
+    // highlight chip
+    [...catChipsEl.children].forEach((b, i) => b.setAttribute("aria-pressed", i === active ? "true" : "false"));
+
+    // rules / Merkhilfen
+    $("ruleBox").innerHTML =
+      '<b>Merkhilfen — ' + cat.label + '</b>' +
+      cat.rules.map(r => '<div class="rule"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join("");
+
+    try { localStorage.setItem("usaEinheiten", String(active)); } catch (e) {}
+  }
+
+  try { const s = parseInt(localStorage.getItem("usaEinheiten"), 10); if (s >= 0 && s < CATS.length) active = s; } catch (e) {}
+  render();
+</script>

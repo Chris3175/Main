@@ -73,6 +73,13 @@
   }
   h1 .flag { font-weight: 400; }
   .sub { color: var(--ink-soft); font-size: 13.5px; margin: 0; }
+  .nav { margin: 12px 0 0; }
+  .nav a {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    color: var(--accent); text-decoration: none; background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    padding: 7px 12px; border-radius: 999px;
+  }
 
   .card {
     background: var(--surface);
@@ -227,6 +234,7 @@
   <header>
     <h1><span class="flag">🇺🇸</span> USA&nbsp;Preisrechner</h1>
     <p class="sub">Steuer draufrechnen und in Euro umrechnen — für NYC, Washington&nbsp;D.C. und Virginia.</p>
+    <p class="nav"><a href="einheiten.html">📏 Zum Einheiten-Umrechner (Meilen, Gallonen …)</a></p>
   </header>
 
   <!-- Exchange rate -->
