@@ -363,7 +363,7 @@
 
   // Set tax from the selected city + category
   function applyCat(){
-    taxEl.value = fmtPct(CITIES[cityIdx].rates[catKey]);
+    taxEl.value = CITIES[cityIdx].rates[catKey]; // Rohzahl mit Punkt — Komma waere im number-Feld ungueltig
     save(); calc();
   }
 
@@ -423,7 +423,7 @@
         ? "Virginia: Lebensmittel für Zuhause nur 1 %."
         : "Frische Lebensmittel im Supermarkt sind meist steuerfrei.";
     if (catKey === "restaurant")
-      return "Essen im Lokal — Trinkgeld kommt separat dazu (siehe unten). Satz inkl. lokaler „meals tax" (Richtwert).";
+      return 'Essen im Lokal — Trinkgeld kommt separat dazu (siehe unten). Satz inkl. lokaler „meals tax" (Richtwert).';
     return "";
   }
 
