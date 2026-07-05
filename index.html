@@ -1,0 +1,535 @@
+<title>USA Preisrechner — Steuer & Euro</title>
+<style>
+  :root {
+    --ground: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --ink: #0f172a;
+    --ink-soft: #46536b;
+    --ink-faint: #8492a8;
+    --line: #dfe4ec;
+    --accent: #0e9f6e;
+    --accent-soft: #e2f4ec;
+    --amber: #b9721c;
+    --amber-soft: #fbf0dd;
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+    --radius: 14px;
+    font-synthesis-weight: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2433;
+      --ink: #eef2f8;
+      --ink-soft: #aab6c8;
+      --ink-faint: #6b7890;
+      --line: #26313f;
+      --accent: #35c48d;
+      --accent-soft: #123026;
+      --amber: #e0a24a;
+      --amber-soft: #2c2110;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f5f7fa; --surface: #ffffff; --surface-2: #eef1f6;
+    --ink: #0f172a; --ink-soft: #46536b; --ink-faint: #8492a8; --line: #dfe4ec;
+    --accent: #0e9f6e; --accent-soft: #e2f4ec; --amber: #b9721c; --amber-soft: #fbf0dd;
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  }
+  :root[data-theme="dark"] {
+    --ground: #0b0f17; --surface: #131a26; --surface-2: #1b2433;
+    --ink: #eef2f8; --ink-soft: #aab6c8; --ink-faint: #6b7890; --line: #26313f;
+    --accent: #35c48d; --accent-soft: #123026; --amber: #e0a24a; --amber-soft: #2c2110;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 22px 16px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header { text-align: left; margin-bottom: 2px; }
+  h1 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 0 0 4px;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  h1 .flag { font-weight: 400; }
+  .sub { color: var(--ink-soft); font-size: 13.5px; margin: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+
+  .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--ink-faint);
+    font-weight: 700;
+    margin: 0 0 9px;
+  }
+
+  /* Exchange rate row */
+  .rate-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rate-eq { font-size: 15px; color: var(--ink-soft); white-space: nowrap; }
+  .rate-eq b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rate-input {
+    width: 84px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rate-flip {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 4px;
+    font-weight: 600;
+  }
+  .rate-hint { font-size: 12px; color: var(--ink-faint); margin: 9px 0 0; }
+  .rate-hint a { color: var(--accent); }
+  .hint { font-size: 12.5px; color: var(--amber); margin: 11px 0 0; min-height: 1.2em; }
+
+  input[type="text"], input[type="number"] {
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    width: 100%;
+    -moz-appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  /* City chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 13px;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background .12s;
+  }
+  .chip:hover { border-color: var(--ink-faint); }
+  .chip[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .chip small { display: block; font-weight: 500; font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
+
+  /* Price + tax grid */
+  .fields { display: grid; grid-template-columns: 1fr 116px; gap: 12px; }
+  .field label { display: block; }
+  .field-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--ink-faint); font-weight: 700; margin: 0 0 6px;
+  }
+  .with-prefix { position: relative; }
+  .with-prefix .prefix {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-faint); font-weight: 600; pointer-events: none;
+  }
+  .with-prefix input { padding-left: 26px; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .with-suffix { position: relative; }
+  .with-suffix .suffix {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-faint); font-weight: 600; pointer-events: none;
+  }
+  .with-suffix input { padding-right: 26px; font-size: 18px; font-variant-numeric: tabular-nums; text-align: left; }
+
+  .toggle { display: flex; align-items: center; gap: 9px; margin-top: 13px; font-size: 13.5px; color: var(--ink-soft); cursor: pointer; }
+  .toggle input { width: auto; accent-color: var(--accent); transform: scale(1.15); }
+
+  /* Result */
+  .result { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .result-head {
+    background: var(--accent-soft);
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .result-eur {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-usd-big { font-size: 14px; color: var(--ink-soft); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .result-usd-big b { color: var(--ink); }
+  .breakdown { padding: 6px 18px 16px; }
+  .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: var(--ink-soft); }
+  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .row.total .k { color: var(--ink); font-weight: 700; }
+  .row.total .v { font-weight: 800; }
+
+  /* Tip summary */
+  .tip-summary { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .tip-summary .v { color: var(--ink); }
+  .tip-summary .v .e { color: var(--accent); }
+  .split-note { font-size: 12px; color: var(--ink-faint); margin: 10px 0 0; }
+
+  .note {
+    background: var(--amber-soft);
+    border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .note b { color: var(--amber); }
+  .note ul { margin: 7px 0 0; padding-left: 18px; }
+  .note li { margin: 3px 0; }
+
+  footer { text-align: center; font-size: 11.5px; color: var(--ink-faint); padding: 4px 8px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><span class="flag">🇺🇸</span> USA&nbsp;Preisrechner</h1>
+    <p class="sub">Steuer draufrechnen und in Euro umrechnen — für NYC, Washington&nbsp;D.C. und Virginia.</p>
+  </header>
+
+  <!-- Exchange rate -->
+  <section class="card">
+    <p class="label">Wechselkurs</p>
+    <div class="rate-row">
+      <span class="rate-eq" id="ratePrefix"><b>1&nbsp;$</b>&nbsp;=</span>
+      <input class="rate-input" id="rate" type="number" inputmode="decimal" step="0.001" value="0.92" aria-label="Wechselkurs">
+      <span class="rate-eq" id="rateSuffix">&nbsp;€</span>
+      <button class="rate-flip" id="flip" type="button">↔ umdrehen</button>
+    </div>
+    <p class="rate-hint">Aktuellen Kurs eingeben (z.&nbsp;B. bei Google „USD to EUR" suchen). Wird auf dem Gerät gespeichert.</p>
+  </section>
+
+  <!-- City / tax -->
+  <section class="card">
+    <p class="label">Ort</p>
+    <div class="chips" id="chips"></div>
+
+    <p class="label" style="margin-top:16px">Kategorie</p>
+    <div class="chips" id="catChips"></div>
+    <p class="hint" id="catHint"></p>
+
+    <div class="fields" style="margin-top:15px">
+      <div class="field">
+        <span class="field-label">Preis (Schild)</span>
+        <label class="with-prefix">
+          <span class="prefix">$</span>
+          <input id="price" type="number" inputmode="decimal" step="0.01" placeholder="0.00" autofocus>
+        </label>
+      </div>
+      <div class="field">
+        <span class="field-label">Steuer</span>
+        <label class="with-suffix">
+          <input id="tax" type="number" inputmode="decimal" step="0.001" value="8.875">
+          <span class="suffix">%</span>
+        </label>
+      </div>
+    </div>
+
+    <label class="toggle">
+      <input type="checkbox" id="inclTax">
+      Preis ist schon <b style="font-weight:700;color:var(--ink)">inkl.</b>&nbsp;Steuer
+    </label>
+  </section>
+
+  <!-- Result -->
+  <section class="result" aria-live="polite">
+    <div class="result-head">
+      <div class="result-eur" id="outEur">0,00 €</div>
+      <div class="result-usd-big">Endpreis <b id="outUsd">$0.00</b> inkl. Steuer</div>
+    </div>
+    <div class="breakdown">
+      <div class="row"><span class="k">Nettopreis</span><span class="v" id="rNet">$0.00</span></div>
+      <div class="row"><span class="k">Steuer (<span id="rTaxPct">8,875</span>%)</span><span class="v" id="rTax">$0.00</span></div>
+      <div class="row total"><span class="k">Endpreis</span><span class="v" id="rGross">$0.00</span></div>
+      <div class="row total"><span class="k">In Euro</span><span class="v" id="rEur" style="color:var(--accent)">0,00 €</span></div>
+    </div>
+  </section>
+
+  <!-- Tip / split -->
+  <section class="card">
+    <p class="label">Restaurant — Trinkgeld &amp; Teilen</p>
+    <div class="chips" id="tipChips"></div>
+
+    <div class="fields" style="margin-top:15px; grid-template-columns: 1fr 1fr;">
+      <div class="field">
+        <span class="field-label">Trinkgeld</span>
+        <label class="with-suffix">
+          <input id="tipPct" type="number" inputmode="decimal" step="1" value="18">
+          <span class="suffix">%</span>
+        </label>
+      </div>
+      <div class="field">
+        <span class="field-label">Aufteilen auf</span>
+        <label class="with-suffix">
+          <input id="people" type="number" inputmode="numeric" step="1" min="1" value="1">
+          <span class="suffix">Pers.</span>
+        </label>
+      </div>
+    </div>
+
+    <label class="toggle">
+      <input type="checkbox" id="tipOnGross">
+      Trinkgeld auf <b style="font-weight:700;color:var(--ink)">Endpreis</b>&nbsp;(inkl. Steuer)
+    </label>
+
+    <div class="tip-summary">
+      <div class="row"><span class="k">Trinkgeld (<span id="rTipPct">18</span>%)</span><span class="v" id="rTip">$0.00</span></div>
+      <div class="row total"><span class="k">Gesamt mit Trinkgeld</span><span class="v" id="rGrand">$0.00 · <span class="e">0,00 €</span></span></div>
+      <div class="row" id="perRow"><span class="k">Pro Person (<span id="rPeople">2</span>)</span><span class="v" id="rPer">$0.00 · <span class="e">0,00 €</span></span></div>
+    </div>
+    <p class="split-note">In den USA wird üblich auf den <b>Nettopreis</b> (vor Steuer) getippt, ca. 15–20 %.</p>
+  </section>
+
+  <!-- Category note -->
+  <section class="note">
+    <b>Achtung — nicht alles wird gleich besteuert:</b>
+    <ul>
+      <li><b style="color:var(--ink)">NYC:</b> Kleidung &amp; Schuhe unter 110&nbsp;$/Stück steuerfrei; frische Lebensmittel steuerfrei.</li>
+      <li><b style="color:var(--ink)">Washington&nbsp;D.C.:</b> Restaurant &amp; Alkohol im Lokal 10&nbsp;%, Hotel 14,95&nbsp;%.</li>
+      <li><b style="color:var(--ink)">Virginia:</b> Nord-VA (bei D.C.) 6&nbsp;%; Lebensmittel 1&nbsp;%; Restaurants oft + lokale „meals tax".</li>
+      <li>Restaurants: Trinkgeld (15–20&nbsp;%) kommt separat obendrauf — steht nicht auf der Rechnung.</li>
+    </ul>
+  </section>
+
+  <footer>Sätze sind Richtwerte (Stand 2025). Im Zweifel den Satz oben anpassen.</footer>
+</div>
+
+<script>
+  // Steuersätze je Ort und Kategorie (Richtwerte, Stand 2025).
+  // restaurant-Sätze enthalten geschätzte lokale "meals taxes".
+  const CITIES = [
+    { name: "NYC",             rates: { standard: 8.875, restaurant: 8.875, kleidung: 0,   lebensmittel: 0 } },
+    { name: "Washington D.C.", rates: { standard: 6,     restaurant: 10,    kleidung: 6,   lebensmittel: 0 } },
+    { name: "Virginia",        rates: { standard: 5.3,   restaurant: 9.3,   kleidung: 5.3, lebensmittel: 1 } },
+    { name: "Nord-Virginia",   rates: { standard: 6,     restaurant: 10,    kleidung: 6,   lebensmittel: 1 } },
+  ];
+  const CATS = [
+    { key: "standard",     label: "Standard" },
+    { key: "restaurant",   label: "Restaurant" },
+    { key: "kleidung",     label: "Kleidung" },
+    { key: "lebensmittel", label: "Lebensmittel" },
+  ];
+  const TIP_PRESETS = [0, 15, 18, 20];
+
+  let cityIdx = 0, catKey = "standard";
+
+  const $ = id => document.getElementById(id);
+  const chipsEl = $("chips"), catChipsEl = $("catChips"), tipChipsEl = $("tipChips");
+  const rateEl = $("rate"), priceEl = $("price"), taxEl = $("tax"), inclEl = $("inclTax");
+  const tipEl = $("tipPct"), peopleEl = $("people"), tipGrossEl = $("tipOnGross");
+  let usdToEur = true; // true: 1$ = X€  | false: 1€ = X$
+
+  // Set tax from the selected city + category
+  function applyCat(){
+    taxEl.value = fmtPct(CITIES[cityIdx].rates[catKey]);
+    save(); calc();
+  }
+
+  // Build city chips
+  CITIES.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = c.name;
+    b.addEventListener("click", () => { cityIdx = i; applyCat(); });
+    chipsEl.appendChild(b);
+  });
+
+  // Build category chips
+  CATS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = c.label;
+    b.addEventListener("click", () => { catKey = c.key; applyCat(); });
+    catChipsEl.appendChild(b);
+  });
+
+  // Build tip chips
+  TIP_PRESETS.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = t === 0 ? "Kein" : t + " %";
+    b.addEventListener("click", () => { tipEl.value = t; save(); calc(); });
+    tipChipsEl.appendChild(b);
+  });
+  // NYC "double the tax" trick: tip% = 2 × Steuersatz
+  const trick = document.createElement("button");
+  trick.className = "chip";
+  trick.type = "button";
+  trick.title = "NYC-Trick: doppelter Steuersatz ≈ Trinkgeld (~18%)";
+  trick.textContent = "Steuer ×2";
+  trick.addEventListener("click", () => {
+    tipEl.value = Math.round((parseFloat(taxEl.value) || 0) * 2 * 10) / 10;
+    tipGrossEl.checked = false; // Trick basiert auf dem Nettopreis
+    save(); calc();
+  });
+  tipChipsEl.appendChild(trick);
+
+  function catHint(){
+    const city = CITIES[cityIdx].name;
+    if (catKey === "kleidung")
+      return cityIdx === 0
+        ? "NYC: Kleidung & Schuhe unter 110 $/Stück steuerfrei — darüber 8,875 %."
+        : city + ": Kleidung wird normal besteuert.";
+    if (catKey === "lebensmittel")
+      return cityIdx >= 2
+        ? "Virginia: Lebensmittel für Zuhause nur 1 %."
+        : "Frische Lebensmittel im Supermarkt sind meist steuerfrei.";
+    if (catKey === "restaurant")
+      return "Essen im Lokal — Trinkgeld kommt separat dazu (siehe unten). Satz inkl. lokaler „meals tax" (Richtwert).";
+    return "";
+  }
+
+  function fmtPct(n){ return (Math.round(n*1000)/1000).toString().replace(".", ","); }
+  function eur(n){ return n.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €"; }
+  function usd(n){ return "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+  function currentEurPerUsd(){
+    const r = parseFloat(rateEl.value) || 0;
+    return usdToEur ? r : (r ? 1/r : 0);
+  }
+
+  function calc(){
+    const price = parseFloat(priceEl.value) || 0;
+    const taxPct = parseFloat(taxEl.value) || 0;
+    let net, tax, gross;
+    if (inclEl.checked) {
+      gross = price;
+      net = price / (1 + taxPct/100);
+      tax = gross - net;
+    } else {
+      net = price;
+      tax = price * taxPct/100;
+      gross = net + tax;
+    }
+    const conv = currentEurPerUsd();
+    const grossEur = gross * conv;
+
+    $("outEur").textContent = eur(grossEur);
+    $("outUsd").textContent = usd(gross);
+    $("rNet").textContent = usd(net);
+    $("rTax").textContent = usd(tax);
+    $("rTaxPct").textContent = fmtPct(taxPct);
+    $("rGross").textContent = usd(gross);
+    $("rEur").textContent = eur(grossEur);
+
+    // --- Tip & split ---
+    const tipPct = parseFloat(tipEl.value) || 0;
+    const people = Math.max(1, Math.round(parseFloat(peopleEl.value) || 1));
+    const tipBase = tipGrossEl.checked ? gross : net;
+    const tipAmt = tipBase * tipPct/100;
+    const grand = gross + tipAmt;
+    const perPerson = grand / people;
+
+    $("rTipPct").textContent = fmtPct(tipPct);
+    $("rTip").textContent = usd(tipAmt);
+    $("rGrand").innerHTML = usd(grand) + " · <span class=\"e\">" + eur(grand*conv) + "</span>";
+    $("rPeople").textContent = people;
+    $("rPer").innerHTML = usd(perPerson) + " · <span class=\"e\">" + eur(perPerson*conv) + "</span>";
+    $("perRow").style.display = people > 1 ? "" : "none";
+
+    // highlight selected city / category / tip chips
+    [...chipsEl.children].forEach((b, i) =>
+      b.setAttribute("aria-pressed", i === cityIdx ? "true" : "false"));
+    [...catChipsEl.children].forEach((b, i) =>
+      b.setAttribute("aria-pressed", CATS[i].key === catKey ? "true" : "false"));
+    [...tipChipsEl.children].forEach((b, i) =>
+      b.setAttribute("aria-pressed", Math.abs(TIP_PRESETS[i] - tipPct) < 0.0005 ? "true" : "false"));
+
+    $("catHint").textContent = catHint();
+  }
+
+  function renderRateLabels(){
+    if (usdToEur) {
+      $("ratePrefix").innerHTML = "<b>1&nbsp;$</b>&nbsp;=";
+      $("rateSuffix").innerHTML = "&nbsp;€";
+    } else {
+      $("ratePrefix").innerHTML = "<b>1&nbsp;€</b>&nbsp;=";
+      $("rateSuffix").innerHTML = "&nbsp;$";
+    }
+  }
+
+  $("flip").addEventListener("click", () => {
+    const r = parseFloat(rateEl.value);
+    usdToEur = !usdToEur;
+    if (r) rateEl.value = (Math.round((1/r)*1000)/1000);
+    renderRateLabels(); save(); calc();
+  });
+
+  // Persistence
+  function save(){
+    try { localStorage.setItem("usaRechner", JSON.stringify({
+      rate: rateEl.value, tax: taxEl.value, usdToEur, incl: inclEl.checked,
+      tip: tipEl.value, people: peopleEl.value, tipGross: tipGrossEl.checked,
+      cityIdx, catKey
+    })); } catch(e){}
+  }
+  function load(){
+    try {
+      const s = JSON.parse(localStorage.getItem("usaRechner") || "{}");
+      if (s.rate) rateEl.value = s.rate;
+      if (s.tax) taxEl.value = s.tax;
+      if (typeof s.usdToEur === "boolean") usdToEur = s.usdToEur;
+      if (typeof s.incl === "boolean") inclEl.checked = s.incl;
+      if (s.tip != null) tipEl.value = s.tip;
+      if (s.people) peopleEl.value = s.people;
+      if (typeof s.tipGross === "boolean") tipGrossEl.checked = s.tipGross;
+      if (Number.isInteger(s.cityIdx) && CITIES[s.cityIdx]) cityIdx = s.cityIdx;
+      if (s.catKey && CATS.some(c => c.key === s.catKey)) catKey = s.catKey;
+    } catch(e){}
+  }
+
+  [rateEl, priceEl, taxEl, tipEl, peopleEl].forEach(el => el.addEventListener("input", () => { save(); calc(); }));
+  [inclEl, tipGrossEl].forEach(el => el.addEventListener("change", () => { save(); calc(); }));
+
+  load();
+  renderRateLabels();
+  calc();
+</script>
