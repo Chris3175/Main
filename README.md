@@ -12,6 +12,13 @@ Dazu gehört ein zweites Werkzeug, der **Einheiten-Umrechner**
 °Fahrenheit und mph — in beide Richtungen, mit Merkhilfen. Beide Seiten sind
 untereinander verlinkt.
 
+Ein drittes Werkzeug rechnet die **Reisekosten** ab
+([`reisekosten.html`](reisekosten.html)): jede Ausgabe wird zwischen Christian und
+Jens/Galina aufgeteilt (⅓ / ⅔, 50/50, nur einer oder eigener Prozentsatz). Zusätzlich
+lässt sich erfassen, **wer die Ausgabe ausgelegt hat** — daraus berechnet die App
+automatisch, **wer wem am Ende wie viel schuldet**. Daten liegen lokal im Gerät und
+lassen sich als JSON (Backup) oder CSV exportieren.
+
 ## Öffnen
 
 Einfach [`index.html`](index.html) (Preisrechner) oder [`einheiten.html`](einheiten.html)

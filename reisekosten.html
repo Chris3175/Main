@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Reisekosten USA 2026</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1a1d21;
+    --muted: #6b7280;
+    --accent: #0f62fe;
+    --green: #1a8a4a;
+    --orange: #c2610a;
+    --red: #c0392b;
+    --border: #e3e5e8;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card: #1e2126;
+      --text: #eceef1;
+      --muted: #9aa1ab;
+      --accent: #4d8dff;
+      --green: #3fbf77;
+      --orange: #e8944a;
+      --red: #e06055;
+      --border: #2c3037;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    padding-bottom: 110px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px calc(12px + env(safe-area-inset-top) * 0);
+  }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  header .back { display: inline-block; font-size: 12px; color: var(--accent); text-decoration: none; margin-top: 6px; }
+
+  .summary {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; padding: 12px 16px 4px;
+  }
+  .sumcard {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 8px; text-align: center;
+  }
+  .sumcard .lbl { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .sumcard .val { font-size: 15px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  .sumcard.total .val { color: var(--accent); }
+  .openinfo {
+    margin: 8px 16px 0; font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .openinfo b { color: var(--orange); }
+
+  /* Schulden-Ausgleich */
+  .settle {
+    margin: 12px 16px 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .settle .stitle {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .05em; text-align: center; margin-bottom: 8px;
+  }
+  .settle .headline { font-size: 16px; font-weight: 700; text-align: center; line-height: 1.35; }
+  .settle .headline .amt { color: var(--accent); white-space: nowrap; }
+  .settle.balanced .headline { color: var(--green); }
+  .settle .rows {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .settle .srow { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+  .settle .srow .who { color: var(--text); font-weight: 600; }
+  .settle .srow .det { color: var(--muted); }
+  .settle .srow .det b { color: var(--text); font-weight: 600; }
+  .settle .note { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
+
+  .list { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .entry {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+  }
+  .entry .main { flex: 1; min-width: 0; }
+  .entry .art { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .entry .desc { font-size: 14px; font-weight: 500; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry .split { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .entry .split .payer { color: var(--accent); font-weight: 600; }
+  .entry .right { text-align: right; flex-shrink: 0; }
+  .entry .amount { font-size: 15px; font-weight: 700; }
+  .entry .amount.neg { color: var(--green); }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+  }
+  .badge.abgebucht { background: rgba(26,138,74,.14); color: var(--green); }
+  .badge.offen { background: rgba(194,97,10,.14); color: var(--orange); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
+
+  .fab {
+    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: none;
+    font-size: 30px; line-height: 1; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 20;
+  }
+  .toolbar {
+    position: fixed; left: 16px; bottom: calc(26px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; z-index: 20;
+  }
+  .toolbar button {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: none; z-index: 30;
+  }
+  .overlay.show { display: block; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
+    background: var(--card); border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .25s ease;
+    max-height: 88vh; overflow-y: auto;
+  }
+  .sheet.show { transform: translateY(0); }
+  .sheet h2 { font-size: 16px; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 12px; font-size: 16px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); appearance: none;
+  }
+  .seg { display: flex; gap: 6px; }
+  .seg button {
+    flex: 1; padding: 11px 4px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .splitgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .splitgrid button {
+    padding: 11px 4px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .splitgrid button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .preview { font-size: 13px; color: var(--muted); text-align: center; margin: 4px 0 12px; }
+  .actions { display: flex; gap: 8px; margin-top: 6px; }
+  .actions button {
+    flex: 1; padding: 14px; font-size: 15px; font-weight: 600;
+    border-radius: 12px; border: none; cursor: pointer;
+  }
+  .btn-save { background: var(--accent); color: #fff; }
+  .btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border) !important; }
+  .btn-delete {
+    width: 100%; margin-top: 10px; padding: 13px; font-size: 14px; font-weight: 600;
+    background: none; border: 1px solid var(--red); color: var(--red);
+    border-radius: 12px; cursor: pointer;
+  }
+  .warn {
+    margin: 8px 16px 0; padding: 10px 12px; font-size: 12px;
+    background: rgba(194,97,10,.12); color: var(--orange);
+    border-radius: 10px; display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Reisekosten USA 2026</h1>
+  <div class="sub">Aufteilung: Christian &amp; Jens/Galina</div>
+  <a class="back" href="index.html">← Zum Preisrechner</a>
+</header>
+
+<div class="warn" id="storageWarn">
+  Achtung: Der Browser kann hier nicht dauerhaft speichern. Nutze „Export", um deine Daten zu sichern, und „Import" zum Wiederherstellen.
+</div>
+
+<div class="summary">
+  <div class="sumcard total"><div class="lbl">Gesamt</div><div class="val" id="sumTotal">–</div></div>
+  <div class="sumcard"><div class="lbl">Christian</div><div class="val" id="sumChristian">–</div></div>
+  <div class="sumcard"><div class="lbl">Jens/Galina</div><div class="val" id="sumJens">–</div></div>
+</div>
+<div class="openinfo" id="openInfo"></div>
+
+<div class="settle" id="settleBox"></div>
+
+<div class="list" id="list"></div>
+
+<div class="toolbar">
+  <button onclick="exportJSON()">Export</button>
+  <button onclick="document.getElementById('importFile').click()">Import</button>
+  <button onclick="exportCSV()">CSV</button>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+
+<button class="fab" onclick="openSheet()" aria-label="Neue Ausgabe">+</button>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <h2 id="sheetTitle">Neue Ausgabe</h2>
+
+  <div class="field">
+    <label for="fArt">Art</label>
+    <select id="fArt">
+      <option>Hotel</option><option>Flug</option><option>Zug</option>
+      <option>Mietauto</option><option>Taxi</option><option>Parken</option>
+      <option>Essen</option><option>Ticket</option><option>Visum</option>
+      <option>Tanken</option><option>Einkauf</option><option>Guthaben</option>
+      <option>Sonstiges</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="fDesc">Beschreibung / Anbieter</label>
+    <input type="text" id="fDesc" placeholder="z. B. Booking.com / Hotelname">
+  </div>
+
+  <div class="field">
+    <label for="fBetrag">Betrag in € (negativ = Guthaben)</label>
+    <input type="text" id="fBetrag" inputmode="decimal" placeholder="0,00" oninput="updatePreview()">
+  </div>
+
+  <div class="field">
+    <label>Bezahlt von (wer hat ausgelegt?)</label>
+    <div class="seg">
+      <button type="button" id="pbChristian" onclick="setPaidBy('christian')">Christian</button>
+      <button type="button" id="pbJens" onclick="setPaidBy('jens')">Jens/Galina</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Bankstatus</label>
+    <div class="seg">
+      <button type="button" id="stOffen" onclick="setStatus(false)">offen</button>
+      <button type="button" id="stAbgebucht" onclick="setStatus(true)">abgebucht</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Aufteilung</label>
+    <div class="splitgrid">
+      <button type="button" data-split="standard" onclick="setSplit('standard')">⅓ / ⅔ (Standard)</button>
+      <button type="button" data-split="half" onclick="setSplit('half')">50 / 50</button>
+      <button type="button" data-split="christian" onclick="setSplit('christian')">Nur Christian</button>
+      <button type="button" data-split="jens" onclick="setSplit('jens')">Nur Jens/Galina</button>
+    </div>
+  </div>
+
+  <div class="field" id="customField" style="display:none">
+    <label for="fCustom">Anteil Christian in % (Rest Jens/Galina)</label>
+    <input type="number" id="fCustom" min="0" max="100" step="1" value="33" oninput="updatePreview()">
+  </div>
+  <div style="text-align:center; margin-bottom:10px">
+    <button type="button" id="customToggle" onclick="setSplit('custom')"
+      style="background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;text-decoration:underline">
+      Eigene Aufteilung in %
+    </button>
+  </div>
+
+  <div class="preview" id="preview"></div>
+
+  <div class="actions">
+    <button class="btn-cancel" onclick="closeSheet()">Abbrechen</button>
+    <button class="btn-save" onclick="saveEntry()">Speichern</button>
+  </div>
+  <button class="btn-delete" id="deleteBtn" style="display:none" onclick="deleteEntry()">Eintrag löschen</button>
+</div>
+
+<script>
+"use strict";
+
+var STORAGE_KEY = "reisekosten-usa-2026";
+
+var DEFAULT_DATA = [
+  {art:"Mietauto", desc:"Sunny Cars", betrag:669,     abgebucht:true,  split:"standard", paidBy:"christian"},
+  {art:"Flug",     desc:"Trip.com",   betrag:2929.40, abgebucht:true,  split:"standard", paidBy:"christian"},
+  {art:"Zug",      desc:"Amtrak (Zug Hinfahrt)", betrag:145.16, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Taxi",     desc:"Booking.com (Transfer JFK-Hotel)", betrag:73.59, abgebucht:false, split:"standard", paidBy:"christian"},
+  {art:"Hotel",    desc:"Booking.com / John Hotel / N.Y.C", betrag:1147, abgebucht:false, split:"standard", paidBy:"christian"},
+  {art:"Hotel",    desc:"Booking.com / Hyatt Place / Washington", betrag:780, abgebucht:false, split:"standard", paidBy:"christian"},
+  {art:"Parken",   desc:"Platzhirsch (Frankfurt Auto)", betrag:151.20, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Hotel",    desc:"Skyland (Nationalpark)", betrag:314.44, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Hotel",    desc:"Virgina Beach", betrag:2160, abgebucht:false, split:"standard", paidBy:"christian"},
+  {art:"Hotel",    desc:"New York (06.08.–08.08.)", betrag:0, abgebucht:false, split:"standard", paidBy:"christian"},
+  {art:"Zug",      desc:"Amtrak (Zug Rückfahrt)", betrag:108.72, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Visum",    desc:"ESTA USA", betrag:139.54, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Ticket",   desc:"New York Pass (Museen)", betrag:401.56, abgebucht:true, split:"standard", paidBy:"christian"},
+  {art:"Guthaben", desc:"Guthaben (24 × −150 €)", betrag:-3600, abgebucht:true, split:"jens", paidBy:"christian"}
+];
+
+var entries = [];
+var editIndex = -1;
+var formStatus = false;
+var formSplit = "standard";
+var formPaidBy = "christian";
+var storageOk = true;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+// Alte Einträge ohne "paidBy" ergänzen (Standard: Christian hat ausgelegt).
+function normalize(list) {
+  return list.map(function(d) {
+    return {
+      id: d.id || uid(),
+      art: d.art,
+      desc: d.desc,
+      betrag: d.betrag,
+      abgebucht: !!d.abgebucht,
+      split: d.split || "standard",
+      christianPct: (typeof d.christianPct === "number") ? d.christianPct : 33.333333,
+      paidBy: (d.paidBy === "jens") ? "jens" : "christian"
+    };
+  });
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { entries = normalize(JSON.parse(raw)); return; }
+  } catch (e) { storageOk = false; }
+  entries = normalize(DEFAULT_DATA);
+  save();
+  if (!storageOk) document.getElementById("storageWarn").style.display = "block";
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+  catch (e) {
+    storageOk = false;
+    document.getElementById("storageWarn").style.display = "block";
+  }
+}
+
+function christianShare(e) {
+  switch (e.split) {
+    case "standard":  return e.betrag / 3;
+    case "half":      return e.betrag / 2;
+    case "christian": return e.betrag;
+    case "jens":      return 0;
+    case "custom":    return e.betrag * (e.christianPct || 0) / 100;
+    default:          return e.betrag / 3;
+  }
+}
+
+function splitLabel(e) {
+  switch (e.split) {
+    case "standard":  return "⅓ / ⅔";
+    case "half":      return "50 / 50";
+    case "christian": return "nur Christian";
+    case "jens":      return "nur Jens/Galina";
+    case "custom":    return Math.round(e.christianPct) + " % / " + Math.round(100 - e.christianPct) + " %";
+    default:          return "";
+  }
+}
+
+function paidLabel(e) { return e.paidBy === "jens" ? "Jens/Galina" : "Christian"; }
+
+function fmt(n) {
+  return n.toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+}
+
+// Gesamtwerte inkl. "wer hat ausgelegt" für den Schulden-Ausgleich.
+function totals() {
+  var total = 0, shareC = 0, paidC = 0, offen = 0;
+  entries.forEach(function(e) {
+    total += e.betrag;
+    shareC += christianShare(e);
+    if (e.paidBy === "christian") paidC += e.betrag;
+    if (!e.abgebucht) offen += e.betrag;
+  });
+  var shareJ = total - shareC;
+  var paidJ = total - paidC;
+  // net > 0  => Jens/Galina schuldet Christian; net < 0 => umgekehrt.
+  var net = paidC - shareC;
+  return {total: total, shareC: shareC, shareJ: shareJ, paidC: paidC, paidJ: paidJ, net: net, offen: offen};
+}
+
+function settlementText(net) {
+  if (Math.abs(net) < 0.005) return "Alles ausgeglichen – niemand schuldet etwas 🎉";
+  if (net > 0) return 'Jens/Galina schuldet Christian <span class="amt">' + fmt(net) + "</span>";
+  return 'Christian schuldet Jens/Galina <span class="amt">' + fmt(-net) + "</span>";
+}
+
+function renderSettle() {
+  var t = totals();
+  var box = document.getElementById("settleBox");
+  var balanced = Math.abs(t.net) < 0.005;
+  box.className = "settle" + (balanced ? " balanced" : "");
+  box.innerHTML =
+    '<div class="stitle">Ausgleich – wer schuldet wem</div>' +
+    '<div class="headline">' + settlementText(t.net) + '</div>' +
+    '<div class="rows">' +
+      '<div class="srow"><span class="who">Christian</span>' +
+        '<span class="det">ausgelegt <b>' + fmt(t.paidC) + '</b> · Anteil <b>' + fmt(t.shareC) + '</b></span></div>' +
+      '<div class="srow"><span class="who">Jens/Galina</span>' +
+        '<span class="det">ausgelegt <b>' + fmt(t.paidJ) + '</b> · Anteil <b>' + fmt(t.shareJ) + '</b></span></div>' +
+    '</div>' +
+    '<div class="note">Ausgelegt = tatsächlich bezahlt · Anteil = eigener Kostenanteil. ' +
+      'Berücksichtigt alle Einträge (auch noch nicht abgebuchte).</div>';
+}
+
+function render() {
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty">Noch keine Einträge.<br>Tippe auf +, um eine Ausgabe zu erfassen.</div>';
+  }
+  var total = 0, chr = 0, offen = 0;
+  entries.forEach(function(e, i) {
+    total += e.betrag;
+    chr += christianShare(e);
+    if (!e.abgebucht) offen += e.betrag;
+
+    var div = document.createElement("div");
+    div.className = "entry";
+    div.onclick = function() { openSheet(i); };
+    div.innerHTML =
+      '<div class="main">' +
+        '<div class="art">' + esc(e.art) + '</div>' +
+        '<div class="desc">' + esc(e.desc || "—") + '</div>' +
+        '<div class="split">Aufteilung: ' + splitLabel(e) +
+          ' · Bezahlt: <span class="payer">' + esc(paidLabel(e)) + '</span></div>' +
+      '</div>' +
+      '<div class="right">' +
+        '<div class="amount' + (e.betrag < 0 ? ' neg' : '') + '">' + fmt(e.betrag) + '</div>' +
+        '<span class="badge ' + (e.abgebucht ? 'abgebucht' : 'offen') + '">' +
+          (e.abgebucht ? 'abgebucht' : 'offen') + '</span>' +
+      '</div>';
+    list.appendChild(div);
+  });
+  document.getElementById("sumTotal").textContent = fmt(total);
+  document.getElementById("sumChristian").textContent = fmt(chr);
+  document.getElementById("sumJens").textContent = fmt(total - chr);
+  document.getElementById("openInfo").innerHTML =
+    "Noch nicht abgebucht: <b>" + fmt(offen) + "</b>";
+  renderSettle();
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ---------- Formular ---------- */
+
+function openSheet(index) {
+  editIndex = (typeof index === "number") ? index : -1;
+  var e = editIndex >= 0 ? entries[editIndex] : null;
+  document.getElementById("sheetTitle").textContent = e ? "Eintrag bearbeiten" : "Neue Ausgabe";
+  document.getElementById("fArt").value = e ? e.art : "Hotel";
+  if (e && !Array.prototype.some.call(document.getElementById("fArt").options, function(o){return o.value === e.art;})) {
+    var opt = document.createElement("option"); opt.value = e.art; opt.textContent = e.art;
+    document.getElementById("fArt").appendChild(opt);
+    document.getElementById("fArt").value = e.art;
+  }
+  document.getElementById("fDesc").value = e ? e.desc : "";
+  document.getElementById("fBetrag").value = e ? String(e.betrag).replace(".", ",") : "";
+  document.getElementById("fCustom").value = e && e.split === "custom" ? Math.round(e.christianPct * 100) / 100 : 33;
+  setStatus(e ? e.abgebucht : false);
+  setPaidBy(e ? e.paidBy : "christian");
+  setSplit(e ? e.split : "standard");
+  document.getElementById("deleteBtn").style.display = e ? "block" : "none";
+  document.getElementById("overlay").classList.add("show");
+  document.getElementById("sheet").classList.add("show");
+}
+
+function closeSheet() {
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("sheet").classList.remove("show");
+}
+
+function setStatus(abgebucht) {
+  formStatus = abgebucht;
+  document.getElementById("stOffen").className = abgebucht ? "" : "active";
+  document.getElementById("stAbgebucht").className = abgebucht ? "active" : "";
+}
+
+function setPaidBy(who) {
+  formPaidBy = (who === "jens") ? "jens" : "christian";
+  document.getElementById("pbChristian").className = formPaidBy === "christian" ? "active" : "";
+  document.getElementById("pbJens").className = formPaidBy === "jens" ? "active" : "";
+}
+
+function setSplit(s) {
+  formSplit = s;
+  var btns = document.querySelectorAll(".splitgrid button");
+  btns.forEach(function(b) { b.className = (b.dataset.split === s) ? "active" : ""; });
+  document.getElementById("customField").style.display = (s === "custom") ? "block" : "none";
+  document.getElementById("customToggle").style.fontWeight = (s === "custom") ? "700" : "400";
+  updatePreview();
+}
+
+function parseBetrag() {
+  var raw = document.getElementById("fBetrag").value.trim().replace(/\./g, "").replace(",", ".");
+  // Falls jemand 1234.56 mit Punkt eingibt: obige Zeile entfernt den Punkt als Tausendertrenner.
+  // Deshalb zweite Chance: Original mit Punkt als Dezimaltrenner probieren, wenn plausibler.
+  var v1 = parseFloat(raw);
+  var orig = document.getElementById("fBetrag").value.trim().replace(",", ".");
+  var v2 = parseFloat(orig);
+  if (isNaN(v1) && isNaN(v2)) return NaN;
+  if (isNaN(v1)) return v2;
+  if (isNaN(v2)) return v1;
+  // Wenn genau ein Punkt und danach 1-2 Ziffern: als Dezimaltrenner werten
+  var m = document.getElementById("fBetrag").value.trim().match(/^-?\d+\.(\d{1,2})$/);
+  return m ? v2 : v1;
+}
+
+function updatePreview() {
+  var b = parseBetrag();
+  var el = document.getElementById("preview");
+  if (isNaN(b)) { el.textContent = ""; return; }
+  var tmp = {betrag: b, split: formSplit, christianPct: parseFloat(document.getElementById("fCustom").value) || 0};
+  var c = christianShare(tmp);
+  el.textContent = "Christian: " + fmt(c) + "  ·  Jens/Galina: " + fmt(b - c);
+}
+
+function saveEntry() {
+  var b = parseBetrag();
+  if (isNaN(b)) { alert("Bitte einen gültigen Betrag eingeben."); return; }
+  var pct = parseFloat(document.getElementById("fCustom").value);
+  if (formSplit === "custom" && (isNaN(pct) || pct < 0 || pct > 100)) {
+    alert("Bitte einen Prozentwert zwischen 0 und 100 eingeben."); return;
+  }
+  var e = {
+    id: editIndex >= 0 ? entries[editIndex].id : uid(),
+    art: document.getElementById("fArt").value,
+    desc: document.getElementById("fDesc").value.trim(),
+    betrag: Math.round(b * 100) / 100,
+    abgebucht: formStatus,
+    split: formSplit,
+    christianPct: formSplit === "custom" ? pct : 33.333333,
+    paidBy: formPaidBy
+  };
+  if (editIndex >= 0) entries[editIndex] = e; else entries.push(e);
+  save(); render(); closeSheet();
+}
+
+function deleteEntry() {
+  if (editIndex < 0) return;
+  if (!confirm("Diesen Eintrag wirklich löschen?")) return;
+  entries.splice(editIndex, 1);
+  save(); render(); closeSheet();
+}
+
+/* ---------- Export / Import ---------- */
+
+function download(filename, text, mime) {
+  var blob = new Blob([text], {type: mime});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function exportJSON() {
+  download("reisekosten-usa-2026.json", JSON.stringify(entries, null, 2), "application/json");
+}
+
+function importJSON(ev) {
+  var file = ev.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    try {
+      var data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error("Kein Array");
+      entries = normalize(data);
+      save(); render();
+      alert("Import erfolgreich: " + data.length + " Einträge.");
+    } catch (e) {
+      alert("Import fehlgeschlagen: Datei ist kein gültiger Export.");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function exportCSV() {
+  var rows = [["Art","Beschreibung","Betrag","Bezahlt von","Bankstatus","Aufteilung","Christian","Jens/Galina"]];
+  entries.forEach(function(e) {
+    var c = christianShare(e);
+    rows.push([e.art, e.desc, num(e.betrag), paidLabel(e), e.abgebucht ? "abgebucht" : "offen",
+               splitLabel(e), num(c), num(e.betrag - c)]);
+  });
+  var t = totals();
+  rows.push(["Gesamt","",num(t.total),"","","",num(t.shareC),num(t.shareJ)]);
+  rows.push([]);
+  rows.push(["Schulden-Ausgleich"]);
+  rows.push(["Christian","ausgelegt", num(t.paidC), "Anteil", num(t.shareC)]);
+  rows.push(["Jens/Galina","ausgelegt", num(t.paidJ), "Anteil", num(t.shareJ)]);
+  rows.push(["Ergebnis", settlementPlain(t.net)]);
+  var csv = rows.map(function(r) {
+    return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";");
+  }).join("\r\n");
+  download("reisekosten-usa-2026.csv", "﻿" + csv, "text/csv;charset=utf-8");
+}
+
+function settlementPlain(net) {
+  if (Math.abs(net) < 0.005) return "ausgeglichen";
+  if (net > 0) return "Jens/Galina schuldet Christian " + num(net) + " EUR";
+  return "Christian schuldet Jens/Galina " + num(-net) + " EUR";
+}
+
+function num(n) { return n.toFixed(2).replace(".", ","); }
+
+load();
+render();
+</script>
+</body>
+</html>

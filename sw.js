@@ -1,10 +1,11 @@
 /* Service Worker — macht die App offline nutzbar.
    Beim Aendern der App die CACHE-Version erhoehen (v1 -> v2 ...),
    damit Geraete die neue Fassung laden. */
-const CACHE = "usa-rechner-v1";
+const CACHE = "usa-rechner-v2";
 const ASSETS = [
   "./index.html",
   "./einheiten.html",
+  "./reisekosten.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png"
